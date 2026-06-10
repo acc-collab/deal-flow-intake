@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTRI — Selective ENTerprise Rating Initiative</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0f2b47;
+    --navy-light: #1a4d6d;
+    --gold: #c9a961;
+    --gold-light: #dfc084;
+    --navy-bg: #f0f4f8;
+    --success: #1b7a3a;
+    --success-bg: #d4edda;
+    --success-border: #c3e6cb;
+    --warning: #856404;
+    --warning-bg: #fff3cd;
+    --warning-border: #ffeaa7;
+    --danger: #8b2e2e;
+    --danger-bg: #f8d7da;
+    --info: #0c5460;
+    --info-bg: #d1ecf1;
+    --info-border: #bee5eb;
+    --text: #0f2b47;
+    --text-muted: #5a6c7d;
+    --text-light: #999;
+    --border: #d8dfe8;
+    --bg: #f8fafb;
+    --white: #ffffff;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 2px 12px rgba(15, 43, 71, 0.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .page-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .page-header p { font-size: 13px; opacity: 0.9; line-height: 1.5; font-weight: 400; }
+  .deal-id-pill {
+    display: inline-block;
+    margin-top: 12px;
+    background: var(--gold);
+    border: 1px solid var(--gold-light);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 99px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Score bar ── */
+  .score-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 1rem;
+    z-index: 10;
+  }
+  .score-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .score-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+  .score-number { font-size: 28px; font-weight: 700; color: var(--gold); }
+  .progress-track { height: 8px; background: #e9ecef; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease, background-color 0.4s ease; background: var(--gold); width: 0%; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-incomplete { background: #e9ecef; color: var(--text-muted); }
+  .badge-monitor { background: #ffe8cc; color: #8b5e1f; border: 1px solid #ffd699; }
+  .badge-review { background: #e6f4f1; color: var(--navy); border: 1px solid #b3d9d3; }
+  .badge-orb { background: #d4f3d9; color: #1b7a3a; border: 1px solid #a8e5b3; }
+  .threshold-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .threshold-card {
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .threshold-card.pass { background: #d4f3d9; border-color: #a8e5b3; }
+  .th-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+  .th-value { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .threshold-card.pass .th-value { color: var(--success); }
+
+  /* ── DQ panel ── */
+  .dq-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .dq-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .dq-grade-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+  .dq-grade-num { font-size: 22px; font-weight: 700; color: var(--gold); }
+  .dq-weakest { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+  .dq-weakest strong { color: var(--danger); }
+  .dq-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .dq-bar-item { text-align: center; }
+  .dq-bar-track { height: 6px; background: #e9ecef; border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+  .dq-bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease, background-color 0.4s ease; }
+  .dq-bar-val { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .dq-bar-name { font-size: 9px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); }
+  .dq-bar-item.weak .dq-bar-name { color: var(--danger); font-weight: 700; }
+  @media (max-width: 540px) { .dq-bars { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ── Form card ── */
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(15, 43, 71, 0.08);
+    transition: box-shadow 0.3s ease;
+  }
+  .form-card:hover {
+    box-shadow: 0 4px 12px rgba(15, 43, 71, 0.12);
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--gold);
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gold);
+    margin-bottom: 1.25rem;
+  }
+
+  /* ── Fields ── */
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .required-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #dc3545;
+    background: rgba(220, 53, 69, 0.1);
+    border: 1px solid #dc3545;
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .req { color: #dc3545; font-weight: 700; }
+  .field-error {
+    display: none;
+    font-size: 11px;
+    color: #dc3545;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+  .field.invalid input,
+  .field.invalid select,
+  .field.invalid textarea {
+    border: 1.5px solid #dc3545;
+  }
+  .field.invalid .field-error {
+    display: block;
+  }
+  .barrier-impact-label {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    min-height: 18px;
+  }
+  .barrier-impact-label.positive { color: #1b7a3a; }
+  .barrier-impact-label.negative { color: #dc3545; }
+  .form-error-banner {
+    display: none;
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field input[type="date"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.15);
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .help { font-size: 11px; color: var(--text-light); margin-top: 4px; line-height: 1.4; }
+
+  /* ── Checklist items ── */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+  .checklist-item:hover { border-color: var(--gold); background: rgba(201, 169, 97, 0.04); }
+  .checklist-item.checked {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+  }
+  .checklist-item input[type="checkbox"] {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .checklist-text strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .checklist-text span { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+  .checklist-item.checked .checklist-text strong { color: var(--success); }
+
+  /* ── Time Horizon Cards ── */
+  .time-horizon-group { margin-bottom: 1rem; }
+  .time-horizon-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+  .time-horizon-card {
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    user-select: none;
+  }
+  .time-horizon-card:hover { border-color: var(--gold); background: rgba(201, 169, 97, 0.04); }
+  .time-horizon-card.selected {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: white;
+  }
+  .time-horizon-card.selected strong { color: white; }
+  .time-horizon-card strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .time-horizon-card span { display: block; font-size: 11px; color: var(--text-muted); }
+  .time-horizon-card.selected span { color: rgba(255,255,255,0.9); }
+  @media (max-width: 540px) {
+    .time-horizon-cards { grid-template-columns: 1fr; }
+  }
+
+  /* ── Star Rating ── */
+  .know-how-rating { margin-bottom: 1rem; }
+  .stars {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .star {
+    font-size: 28px;
+    cursor: pointer;
+    color: #dee2e6;
+    transition: color 0.2s, transform 0.2s;
+    user-select: none;
+    line-height: 1;
+  }
+  .star:hover,
+  .star.hovered {
+    color: #f5a623;
+    transform: scale(1.1);
+  }
+  .star.selected {
+    color: #f5a623;
+  }
+  .rating-descriptor {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 10px;
+    min-height: 70px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .rating-descriptor.visible {
+    opacity: 1;
+  }
+  .rating-descriptor strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .rating-descriptor .detail {
+    font-size: 12px;
+    color: #6c757d;
+    white-space: pre-line;
+  }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-submit {
+    flex: 1;
+    background: var(--gold);
+    color: var(--navy);
+    border: 2px solid var(--gold);
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-submit:hover { background: var(--gold-light); border-color: var(--gold-light); }
+  .btn-submit:disabled { background: #adb5bd; border-color: #adb5bd; color: #6c757d; cursor: not-allowed; }
+  .btn-clear {
+    background: var(--white);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .btn-clear:hover { background: var(--bg); }
+
+  /* ── Confirmation ── */
+  .confirmation {
+    display: none;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .conf-icon { font-size: 48px; margin-bottom: 1rem; }
+  .conf-score-big { font-size: 52px; font-weight: 700; color: var(--gold); line-height: 1; margin: 1rem 0 0.5rem; }
+  .conf-score-label { font-size: 13px; color: var(--text-muted); margin-bottom: 1rem; }
+  .conf-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .conf-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 1.5rem; white-space: pre-line; }
+  .conf-next { font-size: 12px; color: var(--text-light); margin-top: 1rem; line-height: 1.5; }
+  .btn-reset {
+    background: var(--navy);
+    border: 2px solid var(--navy);
+    color: white;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 1rem;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .btn-reset:hover { background: var(--navy-light); border-color: var(--navy-light); }
+
+  /* ── Error toast ── */
+  .toast {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--danger);
+    color: white;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    box-shadow: var(--shadow);
+  }
+
+  @media (max-width: 540px) {
+    .field-row { grid-template-columns: 1fr; }
+    .threshold-row { grid-template-columns: 1fr; }
+    .form-card { padding: 1.25rem; }
+    .page-header { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ── Header ── -->
+  <div class="page-header">
+    <h1>SENTRI — Selective ENTerprise Rating Initiative</h1>
+    <p>SOP-DF-001 &mdash; Complete all fields. Score updates live. Only ORB-ready deals are escalated to executive review.</p>
+    <div class="deal-id-pill" id="deal-id-display">Deal ID: generating...</div>
+  </div>
+
+  <!-- ── Sticky Score Panel ── -->
+  <div class="score-panel">
+    <div class="score-top">
+      <span class="score-label">Qualification score</span>
+      <span class="score-number" id="score-display">0 / 100</span>
+    </div>
+    <div id="section1-error-banner" class="form-error-banner"></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div id="status-badge" class="status-badge badge-incomplete">&#x23F3; Incomplete</div>
+    <div class="threshold-row">
+      <div class="threshold-card" id="th-revenue">
+        <div class="th-label">Revenue threshold</div>
+        <div class="th-value" id="th-revenue-val">&mdash; Not entered yet</div>
+      </div>
+      <div class="threshold-card" id="th-turnkey">
+        <div class="th-label">Turnkey threshold</div>
+        <div class="th-value" id="th-turnkey-val">&mdash; Not selected yet</div>
+      </div>
+    </div>
+    <div class="dq-panel" id="dq-panel">
+      <div class="dq-top">
+        <span class="dq-grade-label">Decision Quality grade &middot; weakest link</span>
+        <span class="dq-grade-num" id="dq-grade-num">&mdash;</span>
+      </div>
+      <div class="dq-weakest" id="dq-weakest">Chain is only as strong as its weakest link.</div>
+      <div class="dq-bars" id="dq-bars"></div>
+    </div>
+  </div>
+
+  <!-- ── Main form ── -->
+  <div id="main-form">
+
+    <!-- Section 1: Deal Identity -->
+    <div class="form-card">
+      <div class="section-title">1 &mdash; Deal identity</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Deal name <span class="required-pill">Required</span></label>
+          <input type="text" id="deal-name" placeholder="e.g. Ortin Collaboration" oninput="validateField(this); recalculate()" onblur="validateField(this)">
+          <div class="field-error">This field is required.</div>
+        </div>
+        <div class="field">
+          <label>Opportunity type <span class="required-pill">Required</span></label>
+          <select id="deal-type" onchange="validateField(this); recalculate()" onblur="validateField(this)">
+            <option value="">Select type...</option>
+            <option>Licensing</option>
+            <option>Service collaboration</option>
+            <option>Distribution partnership</option>
+            <option>Product / import</option>
+            <option>Strategic acquisition</option>
+            <option>Joint venture</option>
+          </select>
+          <div class="field-error">This field is required.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Source &mdash; who brought this in <span class="required-pill">Required</span></label>
+          <input type="text" id="deal-source" placeholder="e.g. Deddrick Perry" oninput="validateField(this); recalculate()" onblur="validateField(this)">
+          <div class="field-error">This field is required.</div>
+        </div>
+        <div class="field">
+          <label>External contact name <span class="required-pill">Required</span></label>
+          <input type="text" id="deal-contact" placeholder="Name at the counterparty" oninput="validateField(this)" onblur="validateField(this)">
+          <div class="field-error">This field is required.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>External contact company</label>
+          <input type="text" id="deal-contact-company" placeholder="Company or organization name">
+        </div>
+        <div class="field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Date received <span class="required-pill">Required</span></label>
+          <input type="date" id="deal-date" onchange="validateField(this)" onblur="validateField(this)">
+          <div class="field-error">This field is required.</div>
+        </div>
+        <div class="field">
+          <label>Deal Lead (Internal Executive) <span class="required-pill">Required</span></label>
+          <input type="text" id="deal-lead" placeholder="Your full name" oninput="validateField(this); recalculate()" onblur="validateField(this)">
+          <div class="field-error">This field is required.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Deal lead email <span class="required-pill">Required</span></label>
+          <input type="email" id="deal-lead-email" placeholder="name@company.com" oninput="validateField(this)" onblur="validateField(this)">
+          <div class="field-error">This field is required.</div>
+        </div>
+        <div class="field"></div>
+      </div>
+    </div>
+
+    <!-- Section 2: Intake Checklist -->
+    <div class="form-card">
+      <div class="section-title">2 &mdash; SOP-DF-001 intake checklist</div>
+      <p class="help" style="margin-bottom:14px">All five must be checked for a deal to qualify for executive review. Unchecked items route the deal to the monitor queue &mdash; tracked but not escalated.</p>
+
+      <label class="checklist-item" id="c1-wrap">
+        <input type="checkbox" id="c1" onchange="toggleCheck('c1'); recalculate()">
+        <div class="checklist-text">
+          <strong>Opportunity type is clearly identifiable</strong>
+          <span>You can name it as one of: licensing, collaboration, distribution, product importation, or acquisition.</span>
+        </div>
+      </label>
+      <label class="checklist-item" id="c2-wrap">
+        <input type="checkbox" id="c2" onchange="toggleCheck('c2'); recalculate()">
+        <div class="checklist-text">
+          <strong>Preliminary cost-to-engage can be stated</strong>
+          <span>You have at least a rough estimate of capital and human resource requirements to activate this deal.</span>
+        </div>
+      </label>
+      <label class="checklist-item" id="c3-wrap">
+        <input type="checkbox" id="c3" onchange="toggleCheck('c3'); recalculate()">
+        <div class="checklist-text">
+          <strong>A revenue or value pathway exists and can be articulated</strong>
+          <span>You can describe how and when this generates cash flow or measurable enterprise value.</span>
+        </div>
+      </label>
+      <label class="checklist-item" id="c4-wrap">
+        <input type="checkbox" id="c4" onchange="toggleCheck('c4'); recalculate()">
+        <div class="checklist-text">
+          <strong>No new core infrastructure required (or pre-approved)</strong>
+          <span>This deal does not require building a new lab, facility, or dedicated team unless the Board of Directors has already approved an exception.</span>
+        </div>
+      </label>
+      <label class="checklist-item" id="c5-wrap">
+        <input type="checkbox" id="c5" onchange="toggleCheck('c5'); recalculate()">
+        <div class="checklist-text">
+          <strong>Strategic alignment confirmed</strong>
+          <span>Aligns with at least one of: precision medicine, diagnostics, stem cell development, oncology.</span>
+        </div>
+      </label>
+
+      <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.11em; color: var(--gold); margin-bottom: 1rem;">Barriers to Entry</div>
+        <p class="help" style="margin-bottom:14px">Select any barriers relevant to this deal. These inform risk assessment and resource planning.</p>
+        <div class="barrier-impact-label" id="barrier-impact-label"></div>
+
+        <label class="checklist-item" id="b1-wrap">
+          <input type="checkbox" id="b1" onchange="toggleBarrier('b1')">
+          <div class="checklist-text">
+            <strong>Licensing required (federal, state, or municipal)</strong>
+            <span>This deal requires obtaining government licenses or permits to operate.</span>
+          </div>
+        </label>
+        <label class="checklist-item" id="b2-wrap">
+          <input type="checkbox" id="b2" onchange="toggleBarrier('b2')">
+          <div class="checklist-text">
+            <strong>Inspection or facility certification required</strong>
+            <span>This deal requires passing inspections or obtaining facility certifications before launch.</span>
+          </div>
+        </label>
+        <label class="checklist-item" id="b3-wrap">
+          <input type="checkbox" id="b3" onchange="toggleBarrier('b3')">
+          <div class="checklist-text">
+            <strong>Regulatory approval required (COFEPRIS, FDA, or equivalent)</strong>
+            <span>This deal requires approval from health, safety, or industry-specific regulatory bodies.</span>
+          </div>
+        </label>
+        <label class="checklist-item" id="b4-wrap">
+          <input type="checkbox" id="b4" onchange="toggleBarrier('b4')">
+          <div class="checklist-text">
+            <strong>Import permits or customs clearance required</strong>
+            <span>This deal involves cross-border transactions requiring import documentation or customs approvals.</span>
+          </div>
+        </label>
+        <label class="checklist-item" id="b5-wrap">
+          <input type="checkbox" id="b5" onchange="toggleBarrier('b5')">
+          <div class="checklist-text">
+            <strong>Professional certifications or accreditations required</strong>
+            <span>This deal requires personnel to hold specific professional licenses, certifications, or accreditations.</span>
+          </div>
+        </label>
+        <label class="checklist-item" id="b6-wrap">
+          <input type="checkbox" id="b6" onchange="toggleBarrier('b6')">
+          <div class="checklist-text">
+            <strong>No significant barriers identified</strong>
+            <span>This deal can proceed without major regulatory, licensing, or compliance barriers.</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Section 3: Financial Viability -->
+    <div class="form-card">
+      <div class="section-title">3 &mdash; Financial viability screen</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Total Estimated Pre-Revenue Cost (CAPEX and OPEX) <span class="req">*</span></label>
+          <input type="number" id="cost-activate" placeholder="e.g. 50000" min="0" oninput="validateField(this); recalculate()" onblur="validateField(this)">
+          <p class="help">Total capital + human resource cost to get this deal running</p>
+          <div class="field-error">This field is required.</div>
+        </div>
+        <div class="field">
+          <label>Projected monthly revenue at 12 months (USD) <span class="req">*</span></label>
+          <input type="number" id="rev-12mo" placeholder="e.g. 1200000" min="0" oninput="validateField(this); recalculate()" onblur="validateField(this)">
+          <p class="help">Target: $1,000,000 / month minimum to clear the executive threshold</p>
+          <div class="field-error">This field is required.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Direct Margin (%, Gross Margin after COGS)</label>
+          <input type="number" id="margin" placeholder="e.g. 65" min="0" max="100" oninput="recalculate()">
+        </div>
+        <div class="field">
+          <label>Downstream / access value (USD, estimated)</label>
+          <input type="number" id="downstream" placeholder="e.g. 500000" min="0" oninput="recalculate()">
+          <p class="help">Network, referral, or licensing value unlocked by this deal</p>
+        </div>
+      </div>
+      <div class="field">
+        <label>Is this deal turnkey? <span class="req">*</span></label>
+        <select id="turnkey" onchange="validateField(this); recalculate()" onblur="validateField(this)">
+          <option value="">Select...</option>
+          <option value="yes">Yes &mdash; fully turnkey, end-to-end</option>
+          <option value="partial">Partial &mdash; needs some structuring but no new infrastructure</option>
+          <option value="no">No &mdash; requires new build, hire, or infrastructure</option>
+        </select>
+        <p class="help">Turnkey = can be executed without building new core infrastructure or dedicated new hires</p>
+        <div class="field-error">This field is required.</div>
+      </div>
+
+      <div class="field time-horizon-group">
+        <label>Deal time horizon</label>
+        <div class="time-horizon-cards">
+          <div class="time-horizon-card" id="th-short" onclick="selectTimeHorizon('short'); recalculate()">
+            <strong>Short-term</strong>
+            <span>0–6 months</span>
+          </div>
+          <div class="time-horizon-card" id="th-mid" onclick="selectTimeHorizon('mid'); recalculate()">
+            <strong>Mid-term</strong>
+            <span>6–18 months</span>
+          </div>
+          <div class="time-horizon-card" id="th-long" onclick="selectTimeHorizon('long'); recalculate()">
+            <strong>Long-term</strong>
+            <span>18+ months</span>
+          </div>
+        </div>
+        <p class="help">How long until this deal is expected to generate active revenue?</p>
+      </div>
+
+      <div class="field">
+        <label>Intangible value stated in financial terms</label>
+        <textarea id="intangibles" placeholder="e.g. Access to 12 oncology groups at estimated LTV of $80,000 per group = $960,000 incremental value" oninput="recalculate()"></textarea>
+        <p class="help">Required if numbers alone do not clear the $1M threshold but strategic access justifies review</p>
+      </div>
+    </div>
+
+    <!-- Section 4: Context -->
+    <div class="form-card">
+      <div class="section-title">4 &mdash; Additional context</div>
+      <div class="field">
+        <label>Brief opportunity description</label>
+        <textarea id="description" placeholder="Describe the opportunity in 2-3 sentences. What is it, who is the counterparty, and what is the key value proposition?"></textarea>
+      </div>
+      <div class="field">
+        <label>Key risks or open questions</label>
+        <textarea id="risks" placeholder="What are the main unknowns or blockers at this stage?"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Alternatives weighed &mdash; how many distinct options?</label>
+          <input type="number" id="alt-count" placeholder="e.g. 3" min="0" oninput="recalculate()">
+          <p class="help">Decision Quality: if there is only one option, the frame is usually wrong. Count real, doable alternatives &mdash; including &ldquo;do nothing.&rdquo;</p>
+        </div>
+        <div class="field"></div>
+      </div>
+      <div class="field">
+        <label>What was this compared against?</label>
+        <textarea id="alt-text" placeholder="e.g. Weighed (1) in-house build, (2) this partnership, (3) license to a third party, (4) decline. Chose this because&hellip;" oninput="recalculate()"></textarea>
+        <p class="help">Name the options considered and why this one wins. Feeds the Alternatives link.</p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Requested review by (date)</label>
+          <input type="date" id="review-date">
+        </div>
+        <div class="field">
+          <label>Urgency</label>
+          <select id="urgency">
+            <option value="Normal — next ORB cycle">Normal &mdash; next ORB cycle</option>
+            <option value="High — time-sensitive deal">High &mdash; time-sensitive deal</option>
+            <option value="Low — exploratory, no deadline">Low &mdash; exploratory, no deadline</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Internal capability assessment -->
+    <div class="form-card">
+      <div class="section-title">5 &mdash; Internal capability assessment</div>
+      <div class="field">
+        <label>Do we have the internal know-how to launch this opportunity?</label>
+        <div class="know-how-rating">
+          <div class="stars" id="stars-container">
+            <span class="star" id="star-1" onclick="selectKnowHow(1)">★</span>
+            <span class="star" id="star-2" onclick="selectKnowHow(2)">★</span>
+            <span class="star" id="star-3" onclick="selectKnowHow(3)">★</span>
+            <span class="star" id="star-4" onclick="selectKnowHow(4)">★</span>
+            <span class="star" id="star-5" onclick="selectKnowHow(5)">★</span>
+          </div>
+          <div class="rating-descriptor" id="rating-descriptor"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Capability notes</label>
+        <textarea id="know-how-notes" placeholder="Describe any specific gaps, required hires, or external partners needed."></textarea>
+      </div>
+    </div>
+
+    <!-- Sponsor override — shown only when a DQ caution holds an otherwise-ready deal -->
+    <div class="form-card override-card" id="override-card" style="display:none;border-color:#c9a961;">
+      <div class="section-title" style="color:#856404;border-bottom-color:#c9a961;">Sponsor override &mdash; DQ caution</div>
+      <p class="help" id="override-caution-text" style="margin-bottom:14px;"></p>
+      <label class="checklist-item" id="override-wrap" style="background:#fff3cd;border-color:#ffeaa7;">
+        <input type="checkbox" id="sponsor-override" onchange="toggleOverride(); recalculate()">
+        <div class="checklist-text">
+          <strong>Escalate to the ORB despite the DQ caution</strong>
+          <span>As Sponsor, I accept the weak decision-quality link and authorize executive review. This decision is recorded on the submission.</span>
+        </div>
+      </label>
+      <div id="override-detail" style="display:none;margin-top:14px;">
+        <div class="field">
+          <label>Sponsor name <span class="required-pill">Required</span></label>
+          <input type="text" id="override-by" value="Deddrick Perry" oninput="recalculate()">
+        </div>
+        <div class="field">
+          <label>Override rationale <span class="required-pill">Required</span></label>
+          <textarea id="override-reason" placeholder="Why is escalation justified despite the weak link? (e.g. alternatives intentionally deferred — time-sensitive exclusivity window)" oninput="recalculate()"></textarea>
+          <p class="help">At least one sentence (10+ characters). Recorded and emailed with the submission for the audit trail.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-submit" id="submit-btn" onclick="submitForm()">
+        &#128228; Submit deal for review
+      </button>
+      <button class="btn-clear" onclick="clearForm()">Clear</button>
+    </div>
+
+  </div><!-- /#main-form -->
+
+  <!-- ── Confirmation screen ── -->
+  <div class="confirmation" id="confirmation">
+    <div class="conf-icon" id="conf-icon">&#9989;</div>
+    <div class="conf-score-big" id="conf-score-big">—</div>
+    <div class="conf-score-label">qualification score out of 100</div>
+    <div id="conf-status-badge" style="margin-bottom:1rem"></div>
+    <div class="conf-title" id="conf-title">Deal submitted</div>
+    <div class="conf-desc" id="conf-desc"></div>
+    <p class="conf-next" id="conf-next"></p>
+    <button class="btn-reset" onclick="resetForm()">&#43; Submit another deal</button>
+  </div>
+
+</div><!-- /.page-wrap -->
+
+<!-- ── Error toast ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// GOOGLE SHEETS CONNECTION
+// This is the URL of your Google Apps Script web app.
+// It receives the form data and writes it to your Google Sheet.
+// ============================================================
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwPlkSHO97-ROvXI9ZlvOXwG1lbhS9ARPvtSoDKd8BlvNzKj1ccbiExLhsAN_bsTqno/exec";
+
+// ============================================================
+// AUTO-GENERATE DEAL ID
+// Format: YYYY-Q[quarter]-[random 3-digit number]
+// Example: 2026-Q2-047
+// ============================================================
+function generateDealId() {
+  var now = new Date();
+  var year = now.getFullYear();
+  var quarter = Math.ceil((now.getMonth() + 1) / 3);
+  var rand = String(Math.floor(Math.random() * 900) + 100);
+  return year + "-Q" + quarter + "-" + rand;
+}
+var DEAL_ID = generateDealId();
+document.getElementById("deal-id-display").textContent = "Deal ID: " + DEAL_ID;
+
+// Set today's date as the default for "Date received" (local time, not UTC)
+function localToday() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+var today = localToday();
+document.getElementById("deal-date").value = today;
+
+// ============================================================
+// CHECKLIST TOGGLE
+// Adds/removes the green highlight when a checkbox is clicked
+// ============================================================
+function toggleCheck(id) {
+  var cb = document.getElementById(id);
+  var wrap = document.getElementById(id + "-wrap");
+  if (cb.checked) {
+    wrap.classList.add("checked");
+  } else {
+    wrap.classList.remove("checked");
+  }
+}
+
+function toggleBarrier(id) {
+  var cb = document.getElementById(id);
+
+  if (id === "b6" && cb.checked) {
+    ["b1", "b2", "b3", "b4", "b5"].forEach(function(otherId) {
+      var otherCb = document.getElementById(otherId);
+      if (otherCb.checked) {
+        otherCb.checked = false;
+        document.getElementById(otherId + "-wrap").classList.remove("checked");
+      }
+    });
+  } else if (id !== "b6" && cb.checked) {
+    var noneCb = document.getElementById("b6");
+    if (noneCb.checked) {
+      noneCb.checked = false;
+      document.getElementById("b6-wrap").classList.remove("checked");
+    }
+  }
+
+  toggleCheck(id);
+  recalculate();
+}
+
+// ============================================================
+// SPONSOR OVERRIDE
+// Reveals the rationale fields when the sponsor elects to
+// override an active DQ caution.
+// ============================================================
+function toggleOverride() {
+  var on = document.getElementById("sponsor-override").checked;
+  document.getElementById("override-detail").style.display = on ? "block" : "none";
+  var wrap = document.getElementById("override-wrap");
+  if (on) { wrap.classList.add("checked"); } else { wrap.classList.remove("checked"); }
+}
+
+// ============================================================
+// TIME HORIZON SELECTION
+// Only one time horizon can be selected at a time.
+// ============================================================
+function selectTimeHorizon(horizon) {
+  ["short", "mid", "long"].forEach(function(h) {
+    document.getElementById("th-" + h).classList.remove("selected");
+  });
+  document.getElementById("th-" + horizon).classList.add("selected");
+  window._selectedTimeHorizon = horizon;
+}
+
+// ============================================================
+// KNOW-HOW RATING SELECTION
+// Selects a 1-5 star rating and updates the descriptor text
+// ============================================================
+function selectKnowHow(rating) {
+  window._selectedKnowHow = rating;
+  
+  // Update star display
+  for (var i = 1; i <= 5; i++) {
+    var star = document.getElementById("star-" + i);
+    if (i <= rating) {
+      star.classList.add("selected");
+    } else {
+      star.classList.remove("selected");
+    }
+  }
+  
+  // Update descriptor text
+  var descriptors = {
+    1: {
+      title: "No internal capability",
+      detail: "Functional gaps: Laboratory operations, regulatory affairs, clinical validation, sales infrastructure, and supply chain are all absent or untested for this opportunity type.\nExamples: We have never run this type of assay, handled this regulatory pathway, or sold into this customer segment. Launching would require building or acquiring most capabilities from scratch."
+    },
+    2: {
+      title: "Minimal capability — major gaps",
+      detail: "Functional gaps: We have partial capability in one or two areas (e.g. lab operations) but lack regulatory knowledge, a go-to-market motion, or clinical validation experience for this specific opportunity.\nExamples: We understand the science but have no established relationships with the relevant regulatory bodies, no trained sales team for this product category, and no prior experience with the required certifications."
+    },
+    3: {
+      title: "Partial capability — targeted support needed",
+      detail: "Functional gaps: Core lab or clinical capability exists, but gaps remain in regulatory navigation, commercial execution, or supply chain for this specific deal type.\nExamples: We have run similar assays or worked with comparable products, but would need a regulatory consultant for COFEPRIS or FDA submissions, a commercial partner for distribution, or external clinical advisors to validate efficacy claims."
+    },
+    4: {
+      title: "Strong capability — minor gaps only",
+      detail: "Functional gaps: We can execute the majority of this opportunity internally. Minor support may be needed in one area such as a specific regulatory filing, a niche clinical protocol, or a new distribution channel.\nExamples: We have the lab infrastructure, trained staff, existing regulatory relationships, and a proven sales motion. We may need one external specialist or a short onboarding period for a new instrument or technique."
+    },
+    5: {
+      title: "Full capability — ready to execute today",
+      detail: "Functional gaps: None identified. All required capabilities are present internally across lab operations, regulatory, clinical validation, commercial execution, and supply chain.\nExamples: This is squarely within our existing service or product portfolio. We have done this before, we have the people, the certifications, the relationships, and the infrastructure to launch without external dependencies."
+    }
+  };
+  var descriptorEl = document.getElementById("rating-descriptor");
+  var selected = descriptors[rating];
+  descriptorEl.innerHTML = "<strong>" + selected.title + "</strong><div class=\"detail\">" + selected.detail + "</div>";
+  descriptorEl.classList.add("visible");
+  
+  recalculate();
+}
+
+function showSection1Error(message) {
+  var banner = document.getElementById("section1-error-banner");
+  banner.textContent = message;
+  banner.style.display = "block";
+}
+
+function hideSection1Error() {
+  var banner = document.getElementById("section1-error-banner");
+  banner.style.display = "none";
+}
+
+function validateField(el) {
+  if (!el) return false;
+  var value = (el.value || "").toString().trim();
+  var isValid = value !== "";
+  var message = "This field is required.";
+  if (isValid && el.type === "email") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      isValid = false;
+      message = "Enter a valid email address.";
+    }
+  }
+  var field = el.closest(".field");
+  if (field) {
+    if (isValid) {
+      field.classList.remove("invalid");
+    } else {
+      field.classList.add("invalid");
+    }
+    var error = field.querySelector(".field-error");
+    if (error) {
+      error.textContent = isValid ? "" : message;
+    }
+  }
+  return isValid;
+}
+
+function validateSection1Fields() {
+  var requiredIds = [
+    "deal-name",
+    "deal-type",
+    "deal-source",
+    "deal-contact",
+    "deal-date",
+    "deal-lead",
+    "deal-lead-email"
+  ];
+  var firstInvalid = null;
+  requiredIds.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!validateField(el) && !firstInvalid) {
+      firstInvalid = el;
+    }
+  });
+  return firstInvalid;
+}
+
+function validateSection3Fields() {
+  var requiredIds = ["cost-activate", "rev-12mo", "turnkey"];
+  var firstInvalid = null;
+  requiredIds.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!validateField(el) && !firstInvalid) {
+      firstInvalid = el;
+    }
+  });
+  return firstInvalid;
+}
+
+// ============================================================
+// LIVE SCORE CALCULATION
+// Runs every time any field changes.
+// Updates the score bar, threshold cards, and status badge.
+// ============================================================
+function recalculate() {
+  var score = 0;
+
+  // --- Checklist (5 items × 8 points each = 40 points max) ---
+  var checks = ["c1","c2","c3","c4","c5"];
+  var checkedCount = checks.filter(function(id) {
+    return document.getElementById(id).checked;
+  }).length;
+  score += checkedCount * 8;
+
+  // --- Barrier impact (penalties/bonus) ---
+  var barrierImpact = 0;
+  if (document.getElementById("b3").checked) barrierImpact -= 10;
+  if (document.getElementById("b4").checked) barrierImpact -= 8;
+  if (document.getElementById("b2").checked) barrierImpact -= 7;
+  if (document.getElementById("b1").checked) barrierImpact -= 5;
+  if (document.getElementById("b5").checked) barrierImpact -= 5;
+  if (document.getElementById("b6").checked) barrierImpact += 10;
+  score += barrierImpact;
+
+  var barrierImpactLabel = document.getElementById("barrier-impact-label");
+  if (barrierImpact === 0) {
+    barrierImpactLabel.textContent = "";
+    barrierImpactLabel.className = "barrier-impact-label";
+  } else {
+    barrierImpactLabel.textContent = "Barrier impact: " + (barrierImpact > 0 ? "+" : "") + barrierImpact + " points";
+    barrierImpactLabel.className = "barrier-impact-label " + (barrierImpact > 0 ? "positive" : "negative");
+  }
+
+  // --- Section 1 does not contribute to the qualification score ---
+
+  // --- Financial fields ---
+  var rev = parseFloat(document.getElementById("rev-12mo").value) || 0;
+  var cost = parseFloat(document.getElementById("cost-activate").value) || 0;
+  var margin = parseFloat(document.getElementById("margin").value) || 0;
+  var intangibles = document.getElementById("intangibles").value.trim();
+  var turnkey = document.getElementById("turnkey").value;
+
+  // Revenue score (20 points max)
+  if (rev > 0) {
+    if (rev >= 1000000) {
+      score += 20;
+    } else {
+      score += Math.floor((rev / 1000000) * 10);
+    }
+  }
+
+  // Cost entered (5 points)
+  if (cost > 0) score += 5;
+
+  // Margin entered (5 points)
+  if (margin > 0) score += 5;
+
+  // Intangibles documented (5 points)
+  if (intangibles.length > 20) score += 5;
+
+  // Turnkey status (15 points max)
+  if (turnkey === "yes") score += 15;
+  else if (turnkey === "partial") score += 8;
+
+  // Time horizon scoring (15 points max)
+  var timeHorizon = window._selectedTimeHorizon || "";
+  if (timeHorizon === "short") score += 15;
+  else if (timeHorizon === "mid") score += 8;
+  else if (timeHorizon === "long") score += 3;
+
+  // Know-how rating scoring (15 points max: rating × 3)
+  var knowHow = window._selectedKnowHow || 0;
+  score += (knowHow * 3);
+
+  score = Math.max(0, Math.min(100, score));
+
+  // ============================================================
+  // SENTRI DECISION QUALITY (DQ) — six links, each 0–100.
+  // A decision is only as strong as its weakest link, so the
+  // DQ Grade = the LOWEST of the six. This is a separate lens
+  // from qualScore (attractiveness); it gates ORB escalation.
+  // ============================================================
+  var DQ_FLOOR = 50; // a link below this throws a DQ caution and holds ORB
+
+  var dealTypeV   = document.getElementById("deal-type").value;
+  var descVal     = document.getElementById("description").value.trim();
+  var risksVal    = document.getElementById("risks").value.trim();
+  var dealLeadV   = document.getElementById("deal-lead").value.trim();
+  var dealLeadE   = document.getElementById("deal-lead-email").value.trim();
+  var reviewDt    = document.getElementById("review-date").value;
+  var dealDt      = document.getElementById("deal-date").value;
+  var altCountV   = parseInt(document.getElementById("alt-count").value) || 0;
+  var altTextV    = document.getElementById("alt-text").value.trim();
+  var downstreamV = parseFloat(document.getElementById("downstream").value) || 0;
+  var anyBarrier  = ["b1","b2","b3","b4","b5","b6"].some(function(id){ return document.getElementById(id).checked; });
+
+  // Frame — is the decision well-defined?
+  var dqFrame = 0;
+  if (dealTypeV) dqFrame += 40;
+  if (descVal.length >= 40) dqFrame += 30;
+  if (document.getElementById("c1").checked) dqFrame += 30;
+
+  // Alternatives — were real options weighed? (one option => the frame is wrong)
+  var dqAlternatives = 0;
+  if (altTextV.length >= 20) dqAlternatives += 30;
+  if (altCountV >= 3) dqAlternatives += 70;
+  else if (altCountV === 2) dqAlternatives += 40;
+  else if (altCountV === 1) dqAlternatives += 10;
+  dqAlternatives = Math.min(100, dqAlternatives);
+
+  // Information — relevant, reliable facts supplied
+  var dqInformation = 0;
+  if (cost > 0) dqInformation += 20;
+  if (rev > 0) dqInformation += 20;
+  if (margin > 0) dqInformation += 15;
+  if (downstreamV > 0) dqInformation += 10;
+  if (turnkey) dqInformation += 10;
+  if (anyBarrier) dqInformation += 15;
+  if (risksVal.length >= 10) dqInformation += 10;
+
+  // Values — what we're optimizing for and trading off
+  var dqValues = 0;
+  if (document.getElementById("c5").checked) dqValues += 40;
+  if (intangibles.length >= 20) dqValues += 25;
+  if (timeHorizon) dqValues += 20;
+  if (document.getElementById("urgency").value) dqValues += 15;
+
+  // Reasoning — does the case hang together?
+  var dqReasoning = 0;
+  dqReasoning += Math.round((checkedCount / 5) * 40);
+  if (margin > 0) dqReasoning += 20;
+  if (risksVal.length >= 10) dqReasoning += 20;
+  if (rev >= 1000000) dqReasoning += 20;
+  else if (intangibles.length >= 20) dqReasoning += 20;
+  dqReasoning = Math.min(100, dqReasoning);
+
+  // Commitment — owner, resources, timeline, readiness
+  var dqCommitment = 0;
+  if (dealLeadV) dqCommitment += 30;
+  if (dealLeadE) dqCommitment += 10;
+  if (reviewDt) dqCommitment += 20;
+  if (knowHow > 0) dqCommitment += 25;
+  if (dealDt) dqCommitment += 15;
+
+  var dqLinks = [
+    { key: "Frame",  full: "Frame",        score: dqFrame },
+    { key: "Alts",   full: "Alternatives", score: dqAlternatives },
+    { key: "Info",   full: "Information",  score: dqInformation },
+    { key: "Values", full: "Values",       score: dqValues },
+    { key: "Reason", full: "Reasoning",    score: dqReasoning },
+    { key: "Commit", full: "Commitment",   score: dqCommitment }
+  ];
+  var dqWeak  = dqLinks.reduce(function(a, b){ return b.score < a.score ? b : a; });
+  var dqGrade = dqWeak.score;
+  var weakName = dqWeak.full;
+  var dqClears = dqGrade >= DQ_FLOOR;
+
+  // Sponsor override (only meaningful when a DQ caution is active)
+  var overrideOn     = document.getElementById("sponsor-override").checked;
+  var overrideBy     = document.getElementById("override-by").value.trim();
+  var overrideReason = document.getElementById("override-reason").value.trim();
+  var overrideValid  = overrideOn && overrideBy.length > 0 && overrideReason.length >= 10;
+
+  // --- Update score display ---
+  document.getElementById("score-display").textContent = score + " / 100";
+
+  var fill = document.getElementById("progress-fill");
+  fill.style.width = score + "%";
+  if (score >= 70) {
+    fill.style.backgroundColor = "#28a745";
+  } else if (score >= 45) {
+    fill.style.backgroundColor = "#ffc107";
+  } else {
+    fill.style.backgroundColor = "#dc3545";
+  }
+
+  // --- Determine deal status ---
+  var allChecked = (checkedCount === 5);
+  var revPasses = (rev >= 1000000);
+  var turnkeyPasses = (turnkey === "yes" || turnkey === "partial");
+  var financeReady = allChecked && revPasses && turnkeyPasses && score >= 70;
+  var orbReady   = financeReady && (dqClears || overrideValid);
+  var dqHold     = financeReady && !dqClears && !overrideValid; // clears the bar but a DQ link is too weak
+  var dqOverride = financeReady && !dqClears && overrideValid;  // escalated by sponsor despite the caution
+  var dealName = document.getElementById("deal-name").value.trim();
+  var dealType = document.getElementById("deal-type").value;
+  var isEmpty = (!dealName && !dealType && checkedCount === 0 && rev === 0);
+
+  var badge = document.getElementById("status-badge");
+  var dealStatus;
+
+  if (isEmpty) {
+    badge.className = "status-badge badge-incomplete";
+    badge.textContent = "⏳ Incomplete";
+    dealStatus = "Incomplete";
+  } else if (dqOverride) {
+    badge.className = "status-badge badge-orb";
+    badge.textContent = "★ ORB-Ready (Sponsor Override) — " + weakName + " " + dqGrade + " accepted";
+    dealStatus = "ORB-Ready";
+  } else if (orbReady) {
+    badge.className = "status-badge badge-orb";
+    badge.textContent = "★ ORB-Ready — will escalate to executive review";
+    dealStatus = "ORB-Ready";
+  } else if (dqHold) {
+    badge.className = "status-badge badge-review";
+    badge.textContent = "⚠ Held — DQ caution: " + weakName + " (" + dqGrade + ")";
+    dealStatus = "In Review";
+  } else if (score >= 45) {
+    badge.className = "status-badge badge-review";
+    badge.textContent = "👁 In Review — monitor queue";
+    dealStatus = "In Review";
+  } else {
+    badge.className = "status-badge badge-monitor";
+    badge.textContent = "📁 Monitor — logged, not escalated";
+    dealStatus = "Monitor";
+  }
+
+  // --- Render the DQ panel ---
+  var dqGradeEl = document.getElementById("dq-grade-num");
+  dqGradeEl.textContent = isEmpty ? "—" : dqGrade;
+  dqGradeEl.style.color = isEmpty ? "var(--gold)" : (dqGrade >= 70 ? "#28a745" : (dqClears ? "#c9a961" : "#dc3545"));
+
+  document.getElementById("dq-weakest").innerHTML = isEmpty
+    ? "Chain is only as strong as its weakest link."
+    : (dqClears
+        ? "Weakest link: <strong style='color:#1b7a3a;'>" + weakName + " (" + dqGrade + ")</strong> — clears the floor of " + DQ_FLOOR + "."
+        : "Weakest link: <strong>" + weakName + " (" + dqGrade + ")</strong> — below the floor of " + DQ_FLOOR + "; holds ORB unless the Sponsor overrides.");
+
+  var dqBarsHtml = "";
+  dqLinks.forEach(function(l){
+    var col = l.score >= 70 ? "#28a745" : (l.score >= DQ_FLOOR ? "#c9a961" : "#dc3545");
+    var weakCls = (l.key === dqWeak.key && !isEmpty) ? " weak" : "";
+    dqBarsHtml += "<div class='dq-bar-item" + weakCls + "'>"
+      + "<div class='dq-bar-track'><div class='dq-bar-fill' style='width:" + l.score + "%;background-color:" + col + ";'></div></div>"
+      + "<div class='dq-bar-val'>" + l.score + "</div>"
+      + "<div class='dq-bar-name'>" + l.key + "</div>"
+      + "</div>";
+  });
+  document.getElementById("dq-bars").innerHTML = dqBarsHtml;
+
+  // --- Show/hide the sponsor override card ---
+  var overrideCard = document.getElementById("override-card");
+  if (financeReady && !dqClears && !isEmpty) {
+    overrideCard.style.display = "block";
+    document.getElementById("override-caution-text").innerHTML =
+      "This deal clears the financial and checklist thresholds, but its weakest decision-quality link — <strong>" + weakName + " (" + dqGrade + ")</strong> — is below the escalation floor of " + DQ_FLOOR + ". It is held from the ORB unless you, as Sponsor, override.";
+  } else {
+    overrideCard.style.display = "none";
+  }
+
+  // --- Store DQ + override state for submission ---
+  window._dq = {
+    frame: dqFrame, alternatives: dqAlternatives, information: dqInformation,
+    values: dqValues, reasoning: dqReasoning, commitment: dqCommitment,
+    grade: dqGrade, weakest: weakName, hold: dqHold, overridden: dqOverride
+  };
+  window._override = {
+    on: dqOverride,
+    by: dqOverride ? overrideBy : "",
+    reason: dqOverride ? overrideReason : ""
+  };
+
+  // --- Update threshold cards ---
+  var thRev = document.getElementById("th-revenue");
+  var thRevVal = document.getElementById("th-revenue-val");
+  var thTk = document.getElementById("th-turnkey");
+  var thTkVal = document.getElementById("th-turnkey-val");
+
+  if (rev > 0) {
+    if (revPasses) {
+      thRev.classList.add("pass");
+      thRevVal.textContent = "✓ $" + rev.toLocaleString() + "/mo ≥ $1M target";
+    } else {
+      thRev.classList.remove("pass");
+      thRevVal.textContent = "✗ $" + rev.toLocaleString() + "/mo — below $1M target";
+    }
+  } else {
+    thRev.classList.remove("pass");
+    thRevVal.textContent = "— Not entered yet";
+  }
+
+  if (turnkey) {
+    if (turnkey === "yes") {
+      thTk.classList.add("pass");
+      thTkVal.textContent = "✓ Fully turnkey";
+    } else if (turnkey === "partial") {
+      thTk.classList.add("pass");
+      thTkVal.textContent = "✓ Partial — qualifies";
+    } else {
+      thTk.classList.remove("pass");
+      thTkVal.textContent = "✗ Not turnkey — fails threshold";
+    }
+  } else {
+    thTk.classList.remove("pass");
+    thTkVal.textContent = "— Not selected yet";
+  }
+
+  // Store current status for use at submission
+  window._currentStatus = dealStatus;
+  window._currentScore = score;
+  window._revPasses = revPasses;
+  window._turnkeyPasses = turnkeyPasses;
+}
+
+// ============================================================
+// FORM SUBMISSION
+// Collects all field values, sends them to Google Sheets,
+// then shows the confirmation screen.
+// ============================================================
+function submitForm() {
+  var firstInvalid = validateSection1Fields();
+  if (firstInvalid) {
+    showSection1Error("Please complete all required fields in Section 1 before submitting.");
+    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+    firstInvalid.focus();
+    return;
+  }
+  var firstInvalid3 = validateSection3Fields();
+  if (firstInvalid3) {
+    showSection1Error("Please complete the required financial fields (cost, projected revenue, and turnkey status) before submitting.");
+    firstInvalid3.scrollIntoView({ behavior: "smooth", block: "center" });
+    firstInvalid3.focus();
+    return;
+  }
+  hideSection1Error();
+
+  var dealName = document.getElementById("deal-name").value.trim();
+  var dealType = document.getElementById("deal-type").value;
+  var dealLead = document.getElementById("deal-lead").value.trim();
+  var dealLeadEmail = document.getElementById("deal-lead-email").value.trim();
+
+  var checks = ["c1","c2","c3","c4","c5"];
+  var checkedCount = checks.filter(function(id) {
+    return document.getElementById(id).checked;
+  }).length;
+
+  // Collect barriers
+  var barrierIds = ["b1","b2","b3","b4","b5","b6"];
+  var barrierLabels = [
+    "Licensing required (federal, state, or municipal)",
+    "Inspection or facility certification required",
+    "Regulatory approval required (COFEPRIS, FDA, or equivalent)",
+    "Import permits or customs clearance required",
+    "Professional certifications or accreditations required",
+    "No significant barriers identified"
+  ];
+  var checkedBarriers = [];
+  for (var i = 0; i < barrierIds.length; i++) {
+    if (document.getElementById(barrierIds[i]).checked) {
+      checkedBarriers.push(barrierLabels[i]);
+    }
+  }
+  var barriersString = checkedBarriers.join("; ");
+
+  // Build the data object — one property for every column in the sheet
+  var data = {
+    dealId:         DEAL_ID,
+    dealName:       dealName,
+    dealType:       dealType,
+    dealSource:     document.getElementById("deal-source").value.trim(),
+    dealContact:    document.getElementById("deal-contact").value.trim(),
+    dealContactCompany: document.getElementById("deal-contact-company").value.trim(),
+    dealDate:       document.getElementById("deal-date").value,
+    dealLead:       dealLead,
+    dealLeadEmail:  dealLeadEmail,
+    c1:             document.getElementById("c1").checked ? "Yes" : "No",
+    c2:             document.getElementById("c2").checked ? "Yes" : "No",
+    c3:             document.getElementById("c3").checked ? "Yes" : "No",
+    c4:             document.getElementById("c4").checked ? "Yes" : "No",
+    c5:             document.getElementById("c5").checked ? "Yes" : "No",
+    checklistScore: checkedCount + "/5",
+    barriers:       barriersString,
+    costActivate:   document.getElementById("cost-activate").value,
+    rev12mo:        document.getElementById("rev-12mo").value,
+    margin:         document.getElementById("margin").value,
+    downstream:     document.getElementById("downstream").value,
+    turnkey:        document.getElementById("turnkey").value,
+    timeHorizon:    window._selectedTimeHorizon || "",
+    knowHowRating:  window._selectedKnowHow || 0,
+    knowHowNotes:   document.getElementById("know-how-notes").value.trim(),
+    intangibles:    document.getElementById("intangibles").value.trim(),
+    description:    document.getElementById("description").value.trim(),
+    risks:          document.getElementById("risks").value.trim(),
+    reviewDate:     document.getElementById("review-date").value,
+    urgency:        document.getElementById("urgency").value,
+    qualScore:      window._currentScore + "/100",
+    dealStatus:     window._currentStatus,
+    revPass:        window._revPasses ? "Yes" : "No",
+    turnkeyPass:    window._turnkeyPasses ? "Yes" : "No",
+    alternatives:   document.getElementById("alt-text").value.trim(),
+    altCount:       document.getElementById("alt-count").value || "0",
+    dqFrame:        window._dq.frame,
+    dqAlternatives: window._dq.alternatives,
+    dqInformation:  window._dq.information,
+    dqValues:       window._dq.values,
+    dqReasoning:    window._dq.reasoning,
+    dqCommitment:   window._dq.commitment,
+    dqGrade:        window._dq.grade,
+    dqWeakest:      window._dq.weakest,
+    dqHold:         window._dq.hold ? "Yes" : "No",
+    sponsorOverride: window._override.on ? "Yes" : "No",
+    overrideBy:     window._override.by,
+    overrideReason: window._override.reason
+  };
+
+  // Disable submit button while sending
+  var btn = document.getElementById("submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  // Send data to Google Sheets via the Apps Script web app URL
+  // We use a hidden iframe trick because Google Apps Script doesn't
+  // support direct fetch() calls from plain HTML files due to CORS.
+  // This method works reliably without needing a server.
+  var form = document.createElement("form");
+  form.method = "POST";
+  form.action = GOOGLE_SHEET_URL;
+  form.target = "hidden-iframe";
+  form.style.display = "none";
+
+  var hiddenField = document.createElement("input");
+  hiddenField.type = "hidden";
+  hiddenField.name = "payload";
+  hiddenField.value = JSON.stringify(data);
+  form.appendChild(hiddenField);
+
+  var iframe = document.createElement("iframe");
+  iframe.name = "hidden-iframe";
+  iframe.style.display = "none";
+  document.body.appendChild(iframe);
+  document.body.appendChild(form);
+  form.submit();
+
+  // Show confirmation after a short delay
+  setTimeout(function() {
+    showConfirmation(data);
+    if (form.parentNode) document.body.removeChild(form);
+    if (iframe.parentNode) document.body.removeChild(iframe);
+  }, 1200);
+}
+
+function showConfirmation(data) {
+  document.getElementById("main-form").style.display = "none";
+  var conf = document.getElementById("confirmation");
+  conf.style.display = "block";
+
+  var status = data.dealStatus;
+  var isOrb = (status === "ORB-Ready");
+  var isReview = (status === "In Review");
+
+  document.getElementById("conf-icon").textContent = isOrb ? "🌟" : (isReview ? "👁" : "✅");
+  document.getElementById("conf-score-big").textContent = window._currentScore;
+  document.getElementById("conf-title").textContent = isOrb
+    ? "Deal submitted — ORB-Ready"
+    : (isReview ? "Deal submitted — In Review" : "Deal submitted — Monitor queue");
+  document.getElementById("conf-desc").textContent =
+    "Deal ID: " + data.dealId + "  ·  " + data.dealName +
+    "\nA confirmation email has been sent to " + data.dealLeadEmail + ".";
+
+  var badgeEl = document.getElementById("conf-status-badge");
+  var nextEl = document.getElementById("conf-next");
+  if (isOrb) {
+    badgeEl.innerHTML = '<span class="status-badge badge-orb">★ This deal will be escalated to executive review</span>';
+    nextEl.textContent =
+      "The president and senior business developer will receive a summary. This deal is now logged in the register and flagged for the next ORB session. Expect contact within 5 business days.";
+  } else if (isReview) {
+    badgeEl.innerHTML = '<span class="status-badge badge-review">👁 Logged and in review — not yet escalated</span>';
+    nextEl.textContent =
+      "This deal is in the review queue. It is logged in the register and will be reconsidered for executive escalation if its decision-quality or financial picture strengthens.";
+  } else {
+    badgeEl.innerHTML = '<span class="status-badge badge-monitor">📁 Logged to deal register — not escalated to executive review</span>';
+    nextEl.textContent =
+      "This deal is tracked in the pipeline and will not distract executive attention unless the financial picture changes. Resubmit at any time if revenue projections or turnkey status improve.";
+  }
+}
+
+// ============================================================
+// UTILITY FUNCTIONS
+// ============================================================
+function clearForm(skipConfirm) {
+  if (!skipConfirm && !confirm("Clear all fields and start over?")) return;
+  document.querySelectorAll("input[type=text], input[type=email], input[type=number], textarea").forEach(function(el) {
+    el.value = "";
+  });
+  document.querySelectorAll("select").forEach(function(el) {
+    el.selectedIndex = 0;
+  });
+  document.querySelectorAll("input[type=checkbox]").forEach(function(el) {
+    el.checked = false;
+  });
+  ["c1","c2","c3","c4","c5"].forEach(function(id) {
+    document.getElementById(id + "-wrap").classList.remove("checked");
+  });
+  // Reset time horizon
+  document.getElementById("th-short").classList.remove("selected");
+  document.getElementById("th-mid").classList.remove("selected");
+  document.getElementById("th-long").classList.remove("selected");
+  window._selectedTimeHorizon = "";
+  // Reset know-how rating
+  for (var i = 1; i <= 5; i++) {
+    document.getElementById("star-" + i).classList.remove("selected");
+  }
+  document.getElementById("rating-descriptor").textContent = "";
+  window._selectedKnowHow = 0;
+  // Reset sponsor override
+  document.getElementById("override-by").value = "Deddrick Perry";
+  document.getElementById("override-detail").style.display = "none";
+  document.getElementById("override-wrap").classList.remove("checked");
+  // Reset date
+  document.getElementById("deal-date").value = today;
+  recalculate();
+}
+
+function resetForm() {
+  document.getElementById("main-form").style.display = "block";
+  document.getElementById("confirmation").style.display = "none";
+  DEAL_ID = generateDealId();
+  document.getElementById("deal-id-display").textContent = "Deal ID: " + DEAL_ID;
+  var btn = document.getElementById("submit-btn");
+  btn.disabled = false;
+  btn.textContent = "📨 Submit deal for review";
+  window._selectedKnowHow = 0;
+  clearForm(true);
+}
+
+function showToast(msg) {
+  var toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.style.display = "block";
+  setTimeout(function() { toast.style.display = "none"; }, 4000);
+}
+
+// Run once on load to initialize score display
+recalculate();
+</script>
+
+</body>
+</html>
